@@ -158,28 +158,38 @@ Promise.all([
             return new Date(ano, mes - 1, dia, hora, min);
         };
 
+        const obterDiaSemanaTexto = (dataObj) => {
+            if (!dataObj || isNaN(dataObj.getTime()) || dataObj.getTime() === 0) return "";
+            const nomeDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(dataObj);
+            return nomeDia.charAt(0).toUpperCase() + nomeDia.slice(1);
+        };
+
         let todasAtualizacoes = [];
 
         videos.forEach(v => {
             const numCap = extrairNumeroCapitulo(v.titulo);
+            const dataObj = parseDataParaObjeto(v.data);
             todasAtualizacoes.push({
                 tipo: 'video',
                 titulo: v.titulo,
                 descricao: v.descricao,
                 numeroCapitulo: numCap,
                 dataStr: v.data || "",
-                dataObj: parseDataParaObjeto(v.data)
+                diaSemana: obterDiaSemanaTexto(dataObj),
+                dataObj
             });
         });
 
         surpresas.forEach(s => {
+            const dataObj = parseDataParaObjeto(s.data);
             todasAtualizacoes.push({
                 tipo: 'easter_egg',
                 titulo: "Novo Easter Egg Secreto! 🎁",
                 descricao: "Uma nova surpresa escondida foi adicionada na aba Suporte. Vai lá procurar! 👀✨",
                 numeroCapitulo: 9999,
                 dataStr: s.data || "",
-                dataObj: parseDataParaObjeto(s.data)
+                diaSemana: obterDiaSemanaTexto(dataObj),
+                dataObj
             });
         });
 
@@ -194,18 +204,19 @@ Promise.all([
         // Renderiza na aba de atualizações
         todasAtualizacoes.forEach(item => {
             let tagData = "";
+            const rotuloData = item.diaSemana ? `${item.diaSemana}, ${item.dataStr}` : item.dataStr;
 
             if (item.tipo === 'video') {
                 if (item.numeroCapitulo > 0 && item.numeroCapitulo <= 91) {
                     tagData = `<span style="display: inline-block; background: rgba(255, 165, 0, 0.2); color: #ffb84d; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(255,165,0,0.4);">📜 Sistema Antigo (Cap. 1 ao 91)</span>`;
                 } else if (item.dataStr) {
-                    tagData = `<span style="display: inline-block; background: rgba(255, 255, 255, 0.15); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.3);">🕒 ${item.dataStr}</span>`;
+                    tagData = `<span style="display: inline-block; background: rgba(255, 255, 255, 0.15); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.3);">🕒 ${rotuloData}</span>`;
                 } else {
                     tagData = `<span style="display: inline-block; background: rgba(255, 255, 255, 0.08); color: #aaa; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px;">🕒 Lançamento Clássico</span>`;
                 }
             } else {
                 tagData = item.dataStr 
-                    ? `<span style="display: inline-block; background: rgba(255, 77, 148, 0.25); color: #ff99c2; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(255,77,148,0.4);">🕒 ${item.dataStr}</span>`
+                    ? `<span style="display: inline-block; background: rgba(255, 77, 148, 0.25); color: #ff99c2; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(255,77,148,0.4);">🕒 ${rotuloData}</span>`
                     : `<span style="display: inline-block; background: rgba(255, 77, 148, 0.15); color: #ff99c2; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px;">🕒 Easter Egg</span>`;
             }
 
@@ -385,4 +396,4 @@ function atualizarCronometro() {
 }
 
 atualizarCronometro();
-        
+                                                    
